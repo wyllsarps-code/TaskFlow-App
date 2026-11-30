@@ -4,7 +4,7 @@ import styles from './Toolbar.module.css';
 export function SearchInput({ value, onChange }) {
   const id = useId();
   return (
-    <div className={`${styles.field} ${styles.search}`}>
+    <div className={styles.field}>
       <label htmlFor={id} className={styles.label}>
         Search
       </label>

@@ -5,6 +5,7 @@
   font-size: var(--text-xs);
   font-weight: var(--weight-medium);
   line-height: 1.6rem;
+  border: 1px solid transparent; /* becomes visible in high-contrast mode */
   border-radius: var(--radius-full);
 }
 

@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useMemo, useRef, useState } from 'react';
 import buttons from './components/common/Button.module.css';
 import { LiveRegion } from './components/common/LiveRegion.jsx';
 import { Header } from './components/layout/Header.jsx';
@@ -11,6 +11,7 @@ import { SortSelect } from './components/toolbar/SortSelect.jsx';
 import { Toolbar } from './components/toolbar/Toolbar.jsx';
 import { useTasksContext } from './context/TasksContext.js';
 import { TasksProvider } from './context/TasksProvider.jsx';
+import { useFocusFallback } from './hooks/useFocusFallback.js';
 import { useNow } from './hooks/useNow.js';
 import {
   COMPLETED_SORT_OPTION,
@@ -20,6 +21,7 @@ import {
   SORT_OPTIONS,
   STATUS,
   VIEW,
+  VIEW_OPTIONS,
   VIEW_PANEL_ID,
   getViewTabId,
 } from './utils/constants.js';
@@ -33,6 +35,8 @@ import {
   showsStatusFilter,
 } from './utils/taskFilters.js';
 import styles from './App.module.css';
+
+const TASKS_HEADING_ID = 'tasks-heading';
 
 const EMPTY_MESSAGES = {
   [VIEW.TODAY]: { title: 'Nothing due today', message: 'Enjoy the free time, or plan ahead.' },
@@ -66,12 +70,21 @@ function TaskFlow() {
     [tasks, view, search, filters, sortBy, now],
   );
 
+  // If a task disappears while focused (deleted, or completed in Today), send focus
+  // to the list heading instead of letting it fall to the top of the page.
+  const tasksHeadingRef = useRef(null);
+  useFocusFallback(tasksHeadingRef, visibleTasks);
+
   // Small derived values: cheap enough to calculate on every render without useMemo.
   const counts = countByView(tasks, now);
   const activeCount = tasks.filter((task) => task.status === STATUS.ACTIVE).length;
   const overdueCount = tasks.filter((task) => isOverdue(task, now)).length;
   const categories = getCategories(tasks);
   const isFiltering = hasActiveFilters(search, filters);
+  const activeFilterCount = Object.entries(filters).filter(
+    ([key, value]) => value !== 'all' && (key !== 'status' || showsStatusFilter(view)),
+  ).length;
+  const viewLabel = VIEW_OPTIONS.find((option) => option.value === view).label;
   const sortOptions =
     view === VIEW.COMPLETED ? [COMPLETED_SORT_OPTION, ...SORT_OPTIONS] : SORT_OPTIONS;
 
@@ -94,12 +107,52 @@ function TaskFlow() {
     closeDialog();
   }
 
-  const empty = isFiltering
-    ? { title: 'No matching tasks', message: 'Try a different search or clear the filters.' }
-    : EMPTY_MESSAGES[view];
+  // Three kinds of empty: brand new user, filters hiding everything, or a quiet view.
+  let empty;
+  let emptyAction = null;
+  if (tasks.length === 0) {
+    empty = {
+      title: 'Welcome to TaskFlow',
+      message: 'Plan your day: add a task with a due date and TaskFlow keeps it in order.',
+    };
+    emptyAction = (
+      <button type="button" className={buttons.primary} onClick={openNewTask}>
+        Add your first task
+      </button>
+    );
+  } else if (isFiltering) {
+    empty = { title: 'No matching tasks', message: 'Try a different search or clear the filters.' };
+    emptyAction = (
+      <button type="button" className={buttons.secondary} onClick={clearFilters}>
+        Clear search and filters
+      </button>
+    );
+  } else {
+    empty = EMPTY_MESSAGES[view];
+    if (view !== VIEW.COMPLETED) {
+      emptyAction = (
+        <button type="button" className={buttons.secondary} onClick={openNewTask}>
+          Add a task
+        </button>
+      );
+    }
+  }
 
   return (
     <div className={styles.app}>
+      {/* Lets keyboard users jump past the header and toolbar straight to the tasks. */}
+      <a
+        href={`#${TASKS_HEADING_ID}`}
+        className="skip-link"
+        onClick={(event) => {
+          // Browsers don't all move keyboard focus on #links, so we do it ourselves.
+          event.preventDefault();
+          tasksHeadingRef.current?.focus();
+        }}
+      >
+        Skip to tasks
+      </a>
+
       <Header activeCount={activeCount} overdueCount={overdueCount} onNewTask={openNewTask} />
 
       {storageError && (
@@ -109,47 +162,58 @@ function TaskFlow() {
         </p>
       )}
 
-      <ViewTabs view={view} counts={counts} onChange={setView} />
+      <main className={styles.main}>
+        <ViewTabs view={view} counts={counts} onChange={setView} />
 
-      <Toolbar>
-        <SearchInput value={search} onChange={setSearch} />
-        <FilterControls
-          filters={filters}
-          categories={categories}
-          showStatus={showsStatusFilter(view)}
-          onChange={setFilters}
-        />
-        <SortSelect
-          value={getEffectiveSort(view, sortBy)}
-          options={sortOptions}
-          onChange={setSortBy}
-        />
-      </Toolbar>
-
-      <main
-        id={VIEW_PANEL_ID}
-        role="tabpanel"
-        aria-labelledby={getViewTabId(view)}
-        className={styles.main}
-      >
-        <p className={styles.resultCount} aria-live="polite">
-          {visibleTasks.length} {visibleTasks.length === 1 ? 'task' : 'tasks'}
-          {isFiltering && ' match'}
-        </p>
-        <TaskList
-          tasks={visibleTasks}
-          now={now}
-          onEdit={openEditTask}
-          emptyTitle={empty.title}
-          emptyMessage={empty.message}
-          emptyAction={
-            isFiltering && (
-              <button type="button" className={buttons.secondary} onClick={clearFilters}>
-                Clear search and filters
-              </button>
-            )
+        <Toolbar
+          activeFilterCount={activeFilterCount}
+          search={<SearchInput value={search} onChange={setSearch} />}
+          filtersSlot={
+            <>
+              <FilterControls
+                filters={filters}
+                categories={categories}
+                showStatus={showsStatusFilter(view)}
+                onChange={setFilters}
+              />
+              <SortSelect
+                value={getEffectiveSort(view, sortBy)}
+                options={sortOptions}
+                onChange={setSortBy}
+              />
+            </>
           }
         />
+
+        <div
+          id={VIEW_PANEL_ID}
+          role="tabpanel"
+          aria-labelledby={getViewTabId(view)}
+          className={styles.panel}
+        >
+          <div className={styles.panelHeader}>
+            <h2
+              id={TASKS_HEADING_ID}
+              ref={tasksHeadingRef}
+              tabIndex={-1}
+              className={styles.panelTitle}
+            >
+              {viewLabel}
+            </h2>
+            <p className={styles.resultCount} aria-live="polite">
+              {visibleTasks.length} {visibleTasks.length === 1 ? 'task' : 'tasks'}
+              {isFiltering && ' match'}
+            </p>
+          </div>
+          <TaskList
+            tasks={visibleTasks}
+            now={now}
+            onEdit={openEditTask}
+            emptyTitle={empty.title}
+            emptyMessage={empty.message}
+            emptyAction={emptyAction}
+          />
+        </div>
       </main>
 
       <TaskFormDialog

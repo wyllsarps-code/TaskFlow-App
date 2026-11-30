@@ -10,9 +10,26 @@
   padding: var(--space-3) var(--space-4) var(--space-7);
 }
 
-.main {
+.main,
+.panel {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-4);
+}
+
+.panel {
   gap: var(--space-3);
+}
+
+.panelHeader {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+
+.panelTitle {
+  font-size: var(--text-lg);
 }
 
 .alert {

@@ -57,3 +57,11 @@
   color: var(--color-primary);
   background: var(--color-primary-soft);
 }
+
+/* Windows High Contrast replaces our colours, so the selected tab needs a
+   visible outline instead of relying on its background. */
+@media (forced-colors: active) {
+  .tab[aria-selected='true'] {
+    outline: 2px solid CanvasText;
+  }
+}

@@ -11,7 +11,7 @@
   transition:
     border-color var(--duration-fast) var(--ease-out),
     box-shadow var(--duration-fast) var(--ease-out),
-    opacity var(--duration-normal) var(--ease-out);
+    background-color var(--duration-normal) var(--ease-out);
 }
 
 .item:hover {
@@ -63,7 +63,9 @@
 }
 
 .category {
+  min-width: 0; /* flex items won't shrink below their text width without this */
   color: var(--color-primary);
+  overflow-wrap: anywhere;
 }
 
 .actions {
@@ -73,8 +75,10 @@
   gap: var(--space-1);
 }
 
+/* Completed tasks look quieter through background and strikethrough, not opacity:
+   fading the text would drop it below the 4.5:1 contrast minimum. */
 .completed {
-  opacity: 0.7;
+  background: var(--color-surface-muted);
 }
 
 .completed .title {

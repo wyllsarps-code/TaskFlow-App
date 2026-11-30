@@ -1,7 +1,6 @@
-/* Mobile first: two columns of controls, search across the full width. */
+/* Mobile first: search + Filters button, with the filters folded away. */
 .toolbar {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: var(--space-3);
   padding: var(--space-4);
   background: var(--color-surface);
@@ -9,14 +8,53 @@
   border-radius: var(--radius-lg);
 }
 
+.searchRow {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: end;
+  gap: var(--space-2);
+}
+
+.toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: var(--tap-target);
+  padding: var(--space-2) var(--space-3);
+  font-weight: var(--weight-medium);
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+}
+
+.toggle[aria-expanded='true'] {
+  color: var(--color-primary);
+  border-color: var(--color-primary);
+}
+
+.toggleCount {
+  min-width: 1.4rem;
+  font-size: var(--text-xs);
+  line-height: 1.4rem;
+  color: var(--color-on-primary);
+  background: var(--color-primary);
+  border-radius: var(--radius-full);
+}
+
+.filters {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-3);
+}
+
+.filters[data-open='false'] {
+  display: none;
+}
+
 .field {
   display: grid;
   gap: var(--space-1);
   min-width: 0;
-}
-
-.search {
-  grid-column: 1 / -1;
 }
 
 .label {
@@ -34,13 +72,24 @@
   border-radius: var(--radius-md);
 }
 
+/* Desktop: everything on one row, no toggle needed. */
 @media (min-width: 768px) {
   .toolbar {
-    grid-template-columns: 2fr repeat(4, minmax(0, 1fr));
+    grid-template-columns: minmax(0, 2fr) minmax(0, 4fr);
     align-items: end;
   }
 
-  .search {
-    grid-column: auto;
+  .searchRow {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .toggle {
+    display: none;
+  }
+
+  .filters,
+  .filters[data-open='false'] {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(0, 1fr));
   }
 }

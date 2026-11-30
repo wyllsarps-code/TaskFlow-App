@@ -65,4 +65,20 @@ describe('TaskForm', () => {
     expect(screen.getByLabelText(/Time/)).toHaveValue('09:30');
     expect(screen.getByRole('button', { name: 'Save changes' })).toBeInTheDocument();
   });
+
+  it('calls onCancel', async () => {
+    const { user, onCancel, onSubmit } = setup();
+    await user.click(screen.getByRole('button', { name: 'Cancel' }));
+    expect(onCancel).toHaveBeenCalledOnce();
+    expect(onSubmit).not.toHaveBeenCalled();
+  });
+
+  it('warns (but allows) a new task in the past', async () => {
+    const { user, onSubmit } = setup();
+    await user.type(screen.getByLabelText(/Title/), 'Log yesterday');
+    await user.type(screen.getByLabelText(/Due date/), '2001-01-01');
+    expect(screen.getByRole('note')).toHaveTextContent(/in the past/);
+    await user.click(screen.getByRole('button', { name: 'Add task' }));
+    expect(onSubmit).toHaveBeenCalled();
+  });
 });

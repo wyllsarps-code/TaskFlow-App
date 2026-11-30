@@ -54,4 +54,13 @@ describe('useLocalStorage', () => {
     expect(result.current[2]).toBeInstanceOf(Error);
     spy.mockRestore();
   });
+
+  it('uses the initial value when storage is blocked entirely', () => {
+    const spy = vi.spyOn(Storage.prototype, 'getItem').mockImplementation(() => {
+      throw new Error('SecurityError');
+    });
+    const { result } = renderHook(() => useLocalStorage('test', 'fallback'));
+    expect(result.current[0]).toBe('fallback');
+    spy.mockRestore();
+  });
 });

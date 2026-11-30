@@ -1,4 +1,4 @@
-import { useId, useState } from 'react';
+import { useEffect, useId, useRef, useState } from 'react';
 import { useTasksContext } from '../../context/TasksContext.js';
 import { STATUS } from '../../utils/constants.js';
 import { formatDue, isOverdue } from '../../utils/dates.js';
@@ -10,6 +10,22 @@ export function TaskItem({ task, now = new Date(), onEdit }) {
   const { toggleTask, deleteTask, announce } = useTasksContext();
   const [confirmingDelete, setConfirmingDelete] = useState(false);
   const checkboxId = useId();
+  const deleteButtonRef = useRef(null);
+  const returnFocusToDelete = useRef(false);
+
+  // After "Cancel", the Delete button comes back. Move focus to it so keyboard
+  // users don't lose their place (the Cancel button they pressed no longer exists).
+  useEffect(() => {
+    if (!confirmingDelete && returnFocusToDelete.current) {
+      returnFocusToDelete.current = false;
+      deleteButtonRef.current?.focus();
+    }
+  }, [confirmingDelete]);
+
+  function cancelDelete() {
+    returnFocusToDelete.current = true;
+    setConfirmingDelete(false);
+  }
 
   const isCompleted = task.status === STATUS.COMPLETED;
   // Worked out on every render, never stored: it changes as time passes.
@@ -63,10 +79,18 @@ export function TaskItem({ task, now = new Date(), onEdit }) {
 
       {/* aria-label adds the task title, so a screen reader hears "Edit Buy milk"
           instead of a list full of identical "Edit" buttons. */}
-      <div className={styles.actions}>
+      <div
+        className={styles.actions}
+        // Esc backs out of the delete confirmation, like it closes the dialog.
+        onKeyDown={(event) => confirmingDelete && event.key === 'Escape' && cancelDelete()}
+      >
+        {/* The keys matter: without them React would reuse the Edit/Delete <button>
+            elements for Confirm/Cancel, so autoFocus wouldn't fire and focus would
+            land on the wrong button. Different keys = different elements. */}
         {confirmingDelete ? (
           <>
             <button
+              key="confirm"
               type="button"
               className={`${buttons.danger} ${buttons.small}`}
               onClick={handleDelete}
@@ -75,17 +99,14 @@ export function TaskItem({ task, now = new Date(), onEdit }) {
             >
               Confirm delete
             </button>
-            <button
-              type="button"
-              className={buttons.ghost}
-              onClick={() => setConfirmingDelete(false)}
-            >
+            <button key="cancel" type="button" className={buttons.ghost} onClick={cancelDelete}>
               Cancel
             </button>
           </>
         ) : (
           <>
             <button
+              key="edit"
               type="button"
               className={buttons.ghost}
               onClick={() => onEdit(task)}
@@ -94,8 +115,10 @@ export function TaskItem({ task, now = new Date(), onEdit }) {
               Edit
             </button>
             <button
+              key="delete"
               type="button"
               className={buttons.ghost}
+              ref={deleteButtonRef}
               onClick={() => setConfirmingDelete(true)}
               aria-label={`Delete ${task.title}`}
             >
