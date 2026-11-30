@@ -31,3 +31,10 @@ export const UPCOMING_DAYS = 7;
 export const END_OF_DAY_TIME = '23:59';
 
 export const TITLE_MAX_LENGTH = 100;
+
+export const SORT_OPTIONS = [
+  { value: 'dueAt', label: 'Due date' },
+  { value: 'priority', label: 'Priority' },
+  { value: 'createdAt', label: 'Newest first' },
+];
+export const DEFAULT_SORT = 'dueAt';

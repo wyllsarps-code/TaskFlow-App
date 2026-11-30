@@ -1,0 +1,57 @@
+.dialog {
+  /* Our reset sets margin: 0 on everything, which removes the browser's own
+     centring for <dialog>. margin: auto puts it back. */
+  margin: auto;
+  width: min(100% - var(--space-5), 36rem);
+  max-height: calc(100dvh - var(--space-6));
+  padding: var(--space-5);
+  color: var(--color-text);
+  background: var(--color-surface);
+  border: none;
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-md);
+}
+
+.dialog::backdrop {
+  background: rgb(16 24 40 / 0.45);
+}
+
+.dialog[open] {
+  animation: pop-in var(--duration-normal) var(--ease-out);
+}
+
+@keyframes pop-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px) scale(0.98);
+  }
+}
+
+.header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: var(--space-4);
+}
+
+.title {
+  font-size: var(--text-lg);
+}
+
+.close {
+  display: grid;
+  place-items: center;
+  width: var(--tap-target);
+  height: var(--tap-target);
+  font-size: var(--text-xl);
+  line-height: 1;
+  color: var(--color-text-muted);
+  background: transparent;
+  border: none;
+  border-radius: var(--radius-full);
+}
+
+.close:hover {
+  color: var(--color-text);
+  background: var(--color-surface-muted);
+}
