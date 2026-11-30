@@ -32,9 +32,32 @@ export const END_OF_DAY_TIME = '23:59';
 
 export const TITLE_MAX_LENGTH = 100;
 
+export const SORT = Object.freeze({
+  DUE_AT: 'dueAt',
+  PRIORITY: 'priority',
+  CREATED_AT: 'createdAt',
+  COMPLETED_AT: 'completedAt',
+});
+
 export const SORT_OPTIONS = [
-  { value: 'dueAt', label: 'Due date' },
-  { value: 'priority', label: 'Priority' },
-  { value: 'createdAt', label: 'Newest first' },
+  { value: SORT.DUE_AT, label: 'Due date' },
+  { value: SORT.PRIORITY, label: 'Priority' },
+  { value: SORT.CREATED_AT, label: 'Newest first' },
 ];
-export const DEFAULT_SORT = 'dueAt';
+// Only offered in the Completed view, where it's the most useful order.
+export const COMPLETED_SORT_OPTION = { value: SORT.COMPLETED_AT, label: 'Recently completed' };
+export const DEFAULT_SORT = SORT.DUE_AT;
+
+export const VIEW_OPTIONS = [
+  { value: VIEW.TODAY, label: 'Today' },
+  { value: VIEW.UPCOMING, label: 'Upcoming' },
+  { value: VIEW.ALL, label: 'All' },
+  { value: VIEW.COMPLETED, label: 'Completed' },
+];
+export const DEFAULT_VIEW = VIEW.TODAY;
+// Ids that link each view tab to the task panel it controls (ARIA tabs pattern).
+export const VIEW_PANEL_ID = 'view-panel';
+export const getViewTabId = (view) => `view-tab-${view}`;
+
+export const ALL = 'all';
+export const DEFAULT_FILTERS = Object.freeze({ priority: ALL, category: ALL, status: ALL });

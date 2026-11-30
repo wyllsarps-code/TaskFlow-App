@@ -2,9 +2,13 @@ import { EmptyState } from '../common/EmptyState.jsx';
 import { TaskItem } from './TaskItem.jsx';
 import styles from './TaskList.module.css';
 
-export function TaskList({ tasks, onEdit, emptyTitle, emptyMessage }) {
+export function TaskList({ tasks, now, onEdit, emptyTitle, emptyMessage, emptyAction }) {
   if (tasks.length === 0) {
-    return <EmptyState title={emptyTitle} message={emptyMessage} />;
+    return (
+      <EmptyState title={emptyTitle} message={emptyMessage}>
+        {emptyAction}
+      </EmptyState>
+    );
   }
 
   return (
@@ -13,7 +17,7 @@ export function TaskList({ tasks, onEdit, emptyTitle, emptyMessage }) {
       {tasks.map((task) => (
         // Key by the task's id, never by array index: indexes shift when you
         // delete or sort, and React would mix up which row is which.
-        <TaskItem key={task.id} task={task} onEdit={onEdit} />
+        <TaskItem key={task.id} task={task} now={now} onEdit={onEdit} />
       ))}
     </ul>
   );

@@ -6,14 +6,14 @@ import buttons from '../common/Button.module.css';
 import { PriorityBadge } from '../common/PriorityBadge.jsx';
 import styles from './TaskItem.module.css';
 
-export function TaskItem({ task, onEdit }) {
+export function TaskItem({ task, now = new Date(), onEdit }) {
   const { toggleTask, deleteTask, announce } = useTasksContext();
   const [confirmingDelete, setConfirmingDelete] = useState(false);
   const checkboxId = useId();
 
   const isCompleted = task.status === STATUS.COMPLETED;
   // Worked out on every render, never stored: it changes as time passes.
-  const overdue = isOverdue(task);
+  const overdue = isOverdue(task, now);
 
   function handleToggle() {
     toggleTask(task.id);
@@ -48,7 +48,7 @@ export function TaskItem({ task, onEdit }) {
 
         <div className={styles.meta}>
           <time dateTime={task.dueAt} className={styles.due}>
-            {formatDue(task.dueAt)}
+            {formatDue(task.dueAt, now)}
           </time>
           {overdue && (
             // Icon + text + colour: never rely on colour alone.

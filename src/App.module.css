@@ -1,6 +1,9 @@
 /* Mobile first: these are the 360px styles. Wider screens add to them below. */
 .app {
   display: grid;
+  /* minmax(0, 1fr) lets children shrink below their content width. Without it, the
+     scrolling tab row would stretch the whole page wider than a 360px phone. */
+  grid-template-columns: minmax(0, 1fr);
   gap: var(--space-4);
   max-width: var(--container-max);
   margin-inline: auto;
@@ -23,4 +26,9 @@
   .app {
     padding-inline: var(--space-6);
   }
+}
+
+.resultCount {
+  font-size: var(--text-sm);
+  color: var(--color-text-muted);
 }

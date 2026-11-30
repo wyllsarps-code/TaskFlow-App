@@ -2,7 +2,7 @@ import { useId } from 'react';
 import { SORT_OPTIONS } from '../../utils/constants.js';
 import styles from './Toolbar.module.css';
 
-export function SortSelect({ value, onChange }) {
+export function SortSelect({ value, options = SORT_OPTIONS, onChange }) {
   const id = useId();
   return (
     <div className={styles.field}>
@@ -15,7 +15,7 @@ export function SortSelect({ value, onChange }) {
         value={value}
         onChange={(event) => onChange(event.target.value)}
       >
-        {SORT_OPTIONS.map((option) => (
+        {options.map((option) => (
           <option key={option.value} value={option.value}>
             {option.label}
           </option>
