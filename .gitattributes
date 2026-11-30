@@ -1,0 +1,2 @@
+# Keep line endings as LF in the repo, even on Windows, so Prettier and Git agree.
+* text=auto eol=lf

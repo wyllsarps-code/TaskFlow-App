@@ -1,0 +1,81 @@
+/*
+ * Design tokens: the single place to change how TaskFlow looks.
+ * Components use these variables instead of raw values, so a dark theme
+ * later is just a second block that redefines the same names.
+ */
+:root {
+  /* Colour palette (text colours all pass WCAG AA on their backgrounds) */
+  --color-bg: #f6f7fb;
+  --color-surface: #ffffff;
+  --color-surface-muted: #eef0f6;
+  --color-border: #d9dce6;
+  --color-text: #1b1e2b;
+  --color-text-muted: #555b70;
+
+  --color-primary: #4f46e5;
+  --color-primary-hover: #4338ca;
+  --color-primary-soft: #e8e7fd;
+  --color-on-primary: #ffffff;
+
+  --color-danger: #c62828;
+  --color-danger-soft: #fdecec;
+  --color-success: #1f7a4d;
+  --color-success-soft: #e3f4ea;
+
+  /* Priority colours, each paired with a soft background for badges */
+  --color-priority-high: #b42318;
+  --color-priority-high-soft: #fde8e6;
+  --color-priority-medium: #9a5b00;
+  --color-priority-medium-soft: #fff1d6;
+  --color-priority-low: #2f6b3a;
+  --color-priority-low-soft: #e5f3e8;
+
+  --color-focus: #2563eb;
+
+  /* Spacing scale: 4px steps, so every gap lines up */
+  --space-1: 0.25rem; /* 4px */
+  --space-2: 0.5rem; /* 8px */
+  --space-3: 0.75rem; /* 12px */
+  --space-4: 1rem; /* 16px */
+  --space-5: 1.5rem; /* 24px */
+  --space-6: 2rem; /* 32px */
+  --space-7: 3rem; /* 48px */
+
+  /* Typography */
+  --font-sans: system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+  --text-xs: 0.75rem;
+  --text-sm: 0.875rem;
+  --text-base: 1rem;
+  --text-lg: 1.25rem;
+  --text-xl: 1.5rem;
+  --leading-tight: 1.25;
+  --leading-normal: 1.5;
+  --weight-normal: 400;
+  --weight-medium: 500;
+  --weight-bold: 700;
+
+  /* Shape and depth */
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 16px;
+  --radius-full: 999px;
+  --shadow-sm: 0 1px 2px rgb(16 24 40 / 0.06);
+  --shadow-md: 0 4px 12px rgb(16 24 40 / 0.08);
+
+  /* Motion */
+  --duration-fast: 120ms;
+  --duration-normal: 200ms;
+  --ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
+
+  /* Layout */
+  --container-max: 960px;
+  --tap-target: 44px; /* minimum comfortable touch size */
+}
+
+/* Respect users who ask their system for less motion. */
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --duration-fast: 0ms;
+    --duration-normal: 0ms;
+  }
+}
